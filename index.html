@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CoFre - Simulador de Economia</title>
+    <style>
+        /* ===== RESET & VARIABLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #f0f7ff;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --bg-input: #f9fafb;
+            --bg-hover: #f0f7ff;
+            --text-primary: #1a1a2e;
+            --text-secondary: #6b7280;
+            --text-muted: #9ca3af;
+            --border-color: rgba(16, 185, 129, 0.08);
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            --shadow-hover: 0 12px 40px rgba(16, 185, 129, 0.08);
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.08);
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --accent-light: #d1fae5;
+            --accent-gradient: linear-gradient(135deg, #10b981, #059669, #047857);
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --glass: rgba(255, 255, 255, 0.85);
+            --gradient: linear-gradient(135deg, #10b981, #059669);
+            --radius: 16px;
+            --transition: 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f0f1a;
+            --bg-secondary: #1a1a2e;
+            --bg-card: #1e1e3a;
+            --bg-input: #2a2a4a;
+            --bg-hover: #2a2a4a;
+            --text-primary: #f0f0f5;
+            --text-secondary: #a0a0b8;
+            --text-muted: #6b6b85;
+            --border-color: rgba(16, 185, 129, 0.15);
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            --shadow-hover: 0 12px 40px rgba(16, 185, 129, 0.15);
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.4);
+            --accent-light: #064e3b;
+            --glass: rgba(26, 26, 46, 0.85);
+        }
+
+        /* ===== BASE ===== */
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: background var(--transition), color var(--transition);
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 8px;
+        }
+
+        /* ===== HEADER ===== */
+        .topbar {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.04);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            border-bottom: 1px solid var(--border-color);
+            transition: background var(--transition);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .logo .version {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-muted);
+            background: var(--bg-input);
+            padding: 2px 10px;
+            border-radius: 20px;
+            margin-left: 4px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .theme-toggle {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            padding: 8px 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all var(--transition);
+            font-family: inherit;
+        }
+
+        .theme-toggle:hover {
+            background: var(--bg-hover);
+            border-color: var(--accent);
+            color: var(--text-primary);
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-btn {
+            background: var(--accent);
+            color: white;
+            padding: 10px 22px;
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all var(--transition);
+            font-family: inherit;
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.25);
+        }
+
+        .dropdown-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+        }
+
+        .dropdown-btn .arrow {
+            font-size: 14px;
+            transition: transform var(--transition);
+        }
+
+        .dropdown-btn .arrow.rotated {
+            transform: rotate(180deg);
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 12px);
+            background: var(--bg-secondary);
+            min-width: 260px;
+            border-radius: var(--radius);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            z-index: 100;
+            animation: slideDown 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+
+        .dropdown-content.show {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-12px) scale(0.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .dropdown-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px 10px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-input);
+        }
+
+        .dropdown-header span {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .dropdown-close {
+            background: none;
+            border: none;
+            font-size: 18px;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: all var(--transition);
+        }
+
+        .dropdown-close:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .dropdown-content a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 18px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all var(--transition);
+            border-left: 3px solid transparent;
+        }
+
+        .dropdown-content a:hover {
+            background: var(--bg-hover);
+            border-left-color: var(--accent);
+        }
+
+        .dropdown-content a.active {
+            background: var(--accent-light);
+            border-left-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .dropdown-content a .emoji {
+            font-size: 18px;
+        }
+
+        .badge-link {
+            margin-left: auto;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            padding: 2px 10px;
+            border-radius: 20px;
+            background: var(--bg-input);
+            color: var(--text-secondary);
+            letter-spacing: 0.3px;
+        }
+
+        .badge-link.primary {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+
+        /* ===== CONTAINER ===== */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 28px 24px;
+        }
+
+        /* ===== WELCOME BANNER ===== */
+        .welcome-banner {
+            background: var(--gradient);
+            border-radius: 20px;
+            padding: 32px 36px;
+            color: white;
+            margin-bottom: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-banner::after {
+            content: '💰';
+            position: absolute;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 72px;
+            opacity: 0.12;
+        }
+
+        .welcome-banner .greeting {
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0.8;
+            margin-bottom: 2px;
+        }
+
+        .welcome-banner h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .welcome-banner p {
+            font-size: 15px;
+            opacity: 0.85;
+            max-width: 500px;
+            line-height: 1.6;
+        }
+
+        .welcome-banner .badge-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .welcome-banner .badge-group .badge {
+            background: rgba(255, 255, 255, 0.12);
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(4px);
+        }
+
+        .author-credit {
+            display: inline-block;
+            padding: 6px 16px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            font-size: 13px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .author-credit strong {
+            font-weight: 600;
+        }
+
+        /* ===== CARD ===== */
+        .card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 28px 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: all var(--transition);
+            margin-bottom: 24px;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .card-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-header .action {
+            font-size: 13px;
+            color: var(--accent);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition);
+            background: none;
+            border: none;
+            font-family: inherit;
+        }
+
+        .card-header .action:hover {
+            text-decoration: underline;
+            color: var(--accent-hover);
+        }
+
+        /* ================================================================ */
+        /* ===== SIMULATOR DISPLAY ===== */
+        /* ================================================================ */
+
+        .simulator-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .result-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            border: 2px solid var(--border-color);
+            padding: 24px;
+            transition: all var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card:hover {
+            border-color: var(--accent);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .result-card .total-value {
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--accent);
+            line-height: 1.2;
+            margin-top: 4px;
+        }
+
+        .result-card .total-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .result-card .detail-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .result-card .detail-item {
+            text-align: center;
+        }
+
+        .result-card .detail-item .value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .result-card .detail-item .label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .result-card .highlight-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: var(--accent-light);
+            color: var(--accent);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* ===== CONTROLES ===== */
+        .controls-group {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .control-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .control-item label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-item label .emoji {
+            font-size: 16px;
+        }
+
+        .control-item .value-display {
+            font-weight: 700;
+            color: var(--accent);
+            font-size: 18px;
+            min-width: 60px;
+        }
+
+        .control-item input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 6px;
+            background: var(--bg-input);
+            outline: none;
+            transition: all var(--transition);
+        }
+
+        .control-item input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+            transition: all var(--transition);
+        }
+
+        .control-item input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.4);
+        }
+
+        .control-item input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            border: none;
+        }
+
+        .control-item .range-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .control-item .input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--bg-input);
+            border-radius: 12px;
+            padding: 0 16px;
+            border: 1px solid var(--border-color);
+            transition: all var(--transition);
+        }
+
+        .control-item .input-wrapper:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .control-item .input-wrapper .prefix {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .control-item .input-wrapper input[type="number"] {
+            flex: 1;
+            padding: 12px 0;
+            background: transparent;
+            border: none;
+            outline: none;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-family: inherit;
+            -moz-appearance: textfield;
+        }
+
+        .control-item .input-wrapper input[type="number"]::-webkit-outer-spin-button,
+        .control-item .input-wrapper input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* ===== CHECKBOXES ===== */
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            transition: all var(--transition);
+        }
+
+        .checkbox-group label:hover {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .checkbox-group label input[type="checkbox"] {
+            -webkit-appearance: none;
+            width: 17px;
+            height: 17px;
+            border: 2px solid var(--text-muted);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all var(--transition);
+            flex-shrink: 0;
+            position: relative;
+            background: var(--bg-card);
+        }
+
+        .checkbox-group label input[type="checkbox"]:checked {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .checkbox-group label input[type="checkbox"]:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .checkbox-group label .emoji {
+            font-size: 15px;
+        }
+
+        /* ===== BOTÃO SIMULAR ===== */
+        .simulate-btn {
+            background: var(--accent-gradient);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            padding: 14px 28px;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition);
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            margin-top: 16px;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .simulate-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .simulate-btn:hover::after {
+            left: 100%;
+        }
+
+        .simulate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(16, 185, 129, 0.35);
+        }
+
+        .simulate-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* ===== GRÁFICO ===== */
+        .chart-container {
+            margin-top: 20px;
+            padding: 16px;
+            background: var(--bg-input);
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            min-height: 200px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-container .chart-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-bars {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            height: 160px;
+            gap: 4px;
+            padding-top: 8px;
+        }
+
+        .chart-bar-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            min-width: 20px;
+        }
+
+        .chart-bar-group .bar-wrapper {
+            width: 100%;
+            height: 140px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            position: relative;
+        }
+
+        .chart-bar-group .bar {
+            width: 100%;
+            max-width: 40px;
+            border-radius: 6px 6px 2px 2px;
+            transition: height 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            min-height: 2px;
+            position: relative;
+        }
+
+        .chart-bar-group .bar .bar-value {
+            position: absolute;
+            top: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-primary);
+            opacity: 0;
+            transition: opacity 0.5s ease 0.8s;
+            white-space: nowrap;
+        }
+
+        .chart-bar-group .bar .bar-value.show {
+            opacity: 1;
+        }
+
+        .chart-bar-group .bar-label {
+            font-size: 9px;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-align: center;
+            max-width: 50px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .bar-green {
+            background: linear-gradient(180deg, #34d399, #10b981, #059669);
+        }
+        .bar-green:hover {
+            background: linear-gradient(180deg, #4ade80, #34d399, #10b981);
+        }
+
+        .chart-legend {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .chart-legend .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .chart-legend .legend-item .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 4px;
+        }
+
+        /* ===== HISTÓRICO ===== */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 280px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            background: var(--bg-input);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            transition: all var(--transition);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .history-item:hover {
+            border-color: var(--accent);
+        }
+
+        .history-item .info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .history-item .info .value {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .history-item .info .desc {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .history-item .meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .history-item .meta .date {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .history-empty {
+            text-align: center;
+            padding: 30px 0;
+            color: var(--text-muted);
+        }
+
+        .history-empty .icon {
+            font-size: 36px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        /* ===== DICAS ===== */
+        .tips-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .tip-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: var(--bg-input);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .tip-item .emoji {
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            padding: 14px 22px;
+            border-radius: 14px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateY(120px);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 1000;
+            max-width: 90vw;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast .icon {
+            font-size: 22px;
+        }
+
+        .toast .message {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* ================================================================ */
+        /* ===== RESPONSIVO ===== */
+        /* ================================================================ */
+
+        @media (max-width: 1024px) {
+            .simulator-grid {
+                grid-template-columns: 1fr;
+            }
+            .checkbox-group {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .topbar {
+                padding: 12px 16px;
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .logo {
+                justify-content: center;
+            }
+
+            .topbar-right {
+                justify-content: center;
+            }
+
+            .dropdown-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .dropdown-content {
+                right: auto;
+                left: 0;
+                width: 100%;
+                min-width: auto;
+            }
+
+            .container {
+                padding: 16px;
+            }
+
+            .card {
+                padding: 18px 14px;
+            }
+
+            .welcome-banner {
+                padding: 24px 20px;
+            }
+
+            .welcome-banner h1 {
+                font-size: 22px;
+            }
+
+            .welcome-banner::after {
+                font-size: 40px;
+                right: 16px;
+            }
+
+            .result-card .total-value {
+                font-size: 30px;
+            }
+
+            .result-card .detail-row {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-bars {
+                height: 120px;
+            }
+
+            .chart-bar-group .bar-wrapper {
+                height: 100px;
+            }
+
+            .chart-bar-group .bar {
+                max-width: 30px;
+            }
+
+            .chart-bar-group .bar-label {
+                font-size: 8px;
+            }
+
+            .tips-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .control-item .input-wrapper input[type="number"] {
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .result-card .detail-row {
+                grid-template-columns: 1fr;
+            }
+
+            .result-card .total-value {
+                font-size: 26px;
+            }
+
+            .chart-bars {
+                height: 100px;
+            }
+
+            .chart-bar-group .bar-wrapper {
+                height: 80px;
+            }
+
+            .chart-bar-group .bar {
+                max-width: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== TOPBAR ===== -->
+    <header class="topbar">
+        <a href="index.html" class="logo">
+            Co<span>Fre</span>
+            <span class="version">v1.0</span>
+        </a>
+
+        <div class="topbar-right">
+            <button class="theme-toggle" id="themeToggle" aria-label="Alternar tema">
+                <span id="themeIcon">🌙</span>
+                <span id="themeLabel">Escuro</span>
+            </button>
+
+            <div class="dropdown">
+                <button class="dropdown-btn" id="dropdownBtn">
+                    📚 Navegar
+                    <span class="arrow" id="arrowIcon">▾</span>
+                </button>
+                <div class="dropdown-content" id="dropdownContent">
+                    <div class="dropdown-header">
+                        <span>📖 Navegue pelas páginas</span>
+                        <button class="dropdown-close" id="dropdownClose" title="Fechar menu">✕</button>
+                    </div>
+                    <a href="index.html" class="active">
+                        <span class="emoji">💰</span> Simulador
+                        <span class="badge-link primary">Principal</span>
+                    </a>
+                    <a href="sobre.html">
+                        <span class="emoji">ℹ️</span> Sobre
+                        <span class="badge-link">Info</span>
+                    </a>
+                    <a href="dicas.html">
+                        <span class="emoji">💡</span> Dicas
+                        <span class="badge-link">Finanças</span>
+                    </a>
+                    <a href="historico.html">
+                        <span class="emoji">📜</span> Histórico
+                        <span class="badge-link">Simulações</span>
+                    </a>
+                    <a href="contato.html">
+                        <span class="emoji">📧</span> Contato
+                        <span class="badge-link">Suporte</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== CONTAINER ===== -->
+    <div class="container">
+
+        <!-- ===== WELCOME BANNER ===== -->
+        <div class="welcome-banner">
+            <div class="greeting">💰 Bem-vindo ao</div>
+            <h1>CoFre - Simulador de Economia</h1>
+            <p>Descubra o poder dos juros compostos e veja seu dinheiro crescer!</p>
+            <div class="badge-group">
+                <span class="badge">📈 Juros compostos</span>
+                <span class="badge">⚡ Simulação instantânea</span>
+                <span class="badge">🔒 100% local</span>
+            </div>
+            <div style="margin-top:12px;">
+                <span class="author-credit">
+                    Feito por <strong>Pablo Gonçalves Santos</strong> com 🧠 DeepSeek
+                </span>
+            </div>
+        </div>
+
+        <!-- ===== SIMULADOR ===== -->
+        <div class="card">
+            <div class="card-header">
+                <h2>📊 Simulador de Economia</h2>
+                <button class="action" id="simulateBtn">🔄 Simular</button>
+            </div>
+
+            <div class="simulator-grid">
+                <!-- RESULTADO -->
+                <div class="result-card">
+                    <span class="highlight-badge" id="resultBadge">💰 Total</span>
+                    <div class="total-label">Patrimônio acumulado</div>
+                    <div class="total-value" id="totalValue">R$ 0,00</div>
+
+                    <div class="detail-row">
+                        <div class="detail-item">
+                            <div class="value" id="totalDeposited">R$ 0</div>
+                            <div class="label">💰 Depositado</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="value" id="totalInterest">R$ 0</div>
+                            <div class="label">📈 Juros ganhos</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="value" id="percentReturn">0%</div>
+                            <div class="label">📊 Rentabilidade</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:12px; padding:10px; background:var(--accent-light); border-radius:10px; text-align:center;">
+                        <span style="font-size:13px; color:var(--accent); font-weight:600;" id="goalMessage">
+                            🎯 Simule seu futuro financeiro!
+                        </span>
+                    </div>
+                </div>
+
+                <!-- CONTROLES -->
+                <div>
+                    <div class="controls-group">
+                        <!-- Valor Mensal -->
+                        <div class="control-item">
+                            <label>
+                                <span class="emoji">💰</span> Valor mensal
+                                <span class="value-display" id="monthlyDisplay">R$ 1.000</span>
+                            </label>
+                            <div class="input-wrapper">
+                                <span class="prefix">R$</span>
+                                <input type="number" id="monthlyInput" value="1000" min="1" step="50" />
+                            </div>
+                            <input type="range" id="monthlySlider" min="50" max="10000" value="1000" step="50" />
+                            <div class="range-labels">
+                                <span>R$ 50</span>
+                                <span>R$ 10.000</span>
+                            </div>
+                        </div>
+
+                        <!-- Tempo -->
+                        <div class="control-item">
+                            <label>
+                                <span class="emoji">⏱️</span> Tempo de economia
+                                <span class="value-display" id="timeDisplay">10 anos</span>
+                            </label>
+                            <input type="range" id="timeSlider" min="1" max="40" value="10" />
+                            <div class="range-labels">
+                                <span>1 ano</span>
+                                <span>40 anos</span>
+                            </div>
+                        </div>
+
+                        <!-- Juros -->
+                        <div class="control-item">
+                            <label>
+                                <span class="emoji">📈</span> Taxa de juros anual
+                                <span class="value-display" id="interestDisplay">5%</span>
+                            </label>
+                            <input type="range" id="interestSlider" min="0" max="20" value="5" step="0.5" />
+                            <div class="range-labels">
+                                <span>0%</span>
+                                <span>20%</span>
+                            </div>
+                        </div>
+
+                        <!-- Juros sobre aportes -->
+                        <div class="checkbox-group">
+                            <label>
+                                <input type="checkbox" id="chkCompound" checked />
+                                <span class="emoji">🔄</span> Juros compostos
+                            </label>
+                            <label>
+                                <input type="checkbox" id="chkInflation" />
+                                <span class="emoji">📉</span> Corrigir inflação
+                            </label>
+                        </div>
+                    </div>
+
+                    <button class="simulate-btn" id="simulateMainBtn">
+                        <span>⚡</span> Simular Economia
+                    </button>
+                </div>
+            </div>
+
+            <!-- GRÁFICO -->
+            <div class="chart-container">
+                <div class="chart-title">📈 Evolução do Patrimônio</div>
+                <div class="chart-bars" id="chartBars">
+                    <!-- Preenchido via JS -->
+                </div>
+                <div class="chart-legend">
+                    <span class="legend-item">
+                        <span class="dot" style="background:#10b981;"></span>
+                        Patrimônio
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== BOTTOM GRID ===== -->
+        <div class="bottom-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+
+            <!-- HISTÓRICO -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📜 Últimas Simulações</h2>
+                    <button class="action" id="clearHistoryBtn">Limpar</button>
+                </div>
+                <div class="history-list" id="historyList">
+                    <div class="history-empty">
+                        <span class="icon">📭</span>
+                        Nenhuma simulação ainda
+                    </div>
+                </div>
+            </div>
+
+            <!-- DICAS -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>💡 Dicas Financeiras</h2>
+                    <a href="dicas.html" class="action">Ver todas →</a>
+                </div>
+                <div class="tips-grid">
+                    <div class="tip-item">
+                        <span class="emoji">💰</span>
+                        Comece com pequenos valores
+                    </div>
+                    <div class="tip-item">
+                        <span class="emoji">🔄</span>
+                        Seja consistente
+                    </div>
+                    <div class="tip-item">
+                        <span class="emoji">📈</span>
+                        Invista em renda fixa
+                    </div>
+                    <div class="tip-item">
+                        <span class="emoji">🎯</span>
+                        Defina metas claras
+                    </div>
+                    <div class="tip-item">
+                        <span class="emoji">📊</span>
+                        Acompanhe seus gastos
+                    </div>
+                    <div class="tip-item">
+                        <span class="emoji">🛡️</span>
+                        Tenha reserva de emergência
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ===== TOAST ===== -->
+    <div class="toast" id="toast">
+        <span class="icon" id="toastIcon">✅</span>
+        <span class="message" id="toastMessage">Simulação concluída!</span>
+    </div>
+
+    <!-- ===== SCRIPT ===== -->
+    <script>
+        // ===== TEMA =====
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const themeLabel = document.getElementById('themeLabel');
+
+        function getTheme() {
+            return document.documentElement.getAttribute('data-theme') || 'light';
+        }
+
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
+            themeLabel.textContent = theme === 'dark' ? 'Claro' : 'Escuro';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const current = getTheme();
+            setTheme(current === 'dark' ? 'light' : 'dark');
+        });
+
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) setTheme(savedTheme);
+        else if (window.matchMedia('(prefers-color-scheme: dark)').matches) setTheme('dark');
+
+        // ===== DROPDOWN =====
+        const dropdownBtn = document.getElementById('dropdownBtn');
+        const dropdownContent = document.getElementById('dropdownContent');
+        const dropdownClose = document.getElementById('dropdownClose');
+        const arrowIcon = document.getElementById('arrowIcon');
+
+        dropdownBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            dropdownContent.classList.toggle('show');
+            arrowIcon.classList.toggle('rotated');
+        });
+
+        dropdownClose.addEventListener('click', function(e) {
+            e.stopPropagation();
+            dropdownContent.classList.remove('show');
+            arrowIcon.classList.remove('rotated');
+        });
+
+        document.addEventListener('click', function(event) {
+            const dropdown = document.querySelector('.dropdown');
+            if (!dropdown.contains(event.target)) {
+                dropdownContent.classList.remove('show');
+                arrowIcon.classList.remove('rotated');
+            }
+        });
+
+        // ===== TOAST =====
+        const toast = document.getElementById('toast');
+        const toastIcon = document.getElementById('toastIcon');
+        const toastMessage = document.getElementById('toastMessage');
+        let toastTimeout = null;
+
+        function showToast(icon, message) {
+            toastIcon.textContent = icon;
+            toastMessage.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // ===== SIMULADOR =====
+        const monthlySlider = document.getElementById('monthlySlider');
+        const monthlyInput = document.getElementById('monthlyInput');
+        const monthlyDisplay = document.getElementById('monthlyDisplay');
+        const timeSlider = document.getElementById('timeSlider');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const interestSlider = document.getElementById('interestSlider');
+        const interestDisplay = document.getElementById('interestDisplay');
+        const chkCompound = document.getElementById('chkCompound');
+        const chkInflation = document.getElementById('chkInflation');
+
+        const simulateBtn = document.getElementById('simulateBtn');
+        const simulateMainBtn = document.getElementById('simulateMainBtn');
+        const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+        const totalValue = document.getElementById('totalValue');
+        const totalDeposited = document.getElementById('totalDeposited');
+        const totalInterest = document.getElementById('totalInterest');
+        const percentReturn = document.getElementById('percentReturn');
+        const goalMessage = document.getElementById('goalMessage');
+        const resultBadge = document.getElementById('resultBadge');
+        const chartBars = document.getElementById('chartBars');
+        const historyList = document.getElementById('historyList');
+
+        // ===== CÁLCULO =====
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(value);
+        }
+
+        function simulate(monthly, years, annualRate, compound, inflation) {
+            const months = years * 12;
+            const monthlyRate = annualRate / 100 / 12;
+            let total = 0;
+            let deposited = 0;
+            let data = [];
+
+            const inflationRate = inflation ? 0.04 / 12 : 0; // 4% ao ano
+
+            for (let i = 0; i < months; i++) {
+                deposited += monthly;
+
+                if (compound) {
+                    total = (total + monthly) * (1 + monthlyRate - inflationRate);
+                } else {
+                    total += monthly * (1 + monthlyRate - inflationRate);
+                }
+
+                total = Math.round(total * 100) / 100;
+
+                if (i % 3 === 0 || i === months - 1) {
+                    data.push({
+                        month: i + 1,
+                        total: total,
+                        deposited: deposited,
+                        interest: total - deposited
+                    });
+                }
+            }
+
+            const interest = total - deposited;
+            const percent = deposited > 0 ? ((total - deposited) / deposited) * 100 : 0;
+
+            return {
+                total: total,
+                deposited: deposited,
+                interest: interest,
+                percent: percent,
+                data: data,
+                months: months
+            };
+        }
+
+        // ===== ATUALIZAR UI =====
+        function updateSimulation() {
+            const monthly = parseFloat(monthlyInput.value) || 0;
+            const years = parseInt(timeSlider.value);
+            const annualRate = parseFloat(interestSlider.value);
+            const compound = chkCompound.checked;
+            const inflation = chkInflation.checked;
+
+            const result = simulate(monthly, years, annualRate, compound, inflation);
+
+            totalValue.textContent = formatCurrency(result.total);
+            totalDeposited.textContent = formatCurrency(result.deposited);
+            totalInterest.textContent = formatCurrency(result.interest);
+            percentReturn.textContent = result.percent.toFixed(1) + '%';
+
+            if (result.total > 1000000) {
+                resultBadge.textContent = '🏆 Milionário!';
+                resultBadge.style.background = '#fbbf24';
+                resultBadge.style.color = '#92400e';
+            } else if (result.total > 100000) {
+                resultBadge.textContent = '💰 Grande conquista!';
+                resultBadge.style.background = '#d1fae5';
+                resultBadge.style.color = '#065f46';
+            } else {
+                resultBadge.textContent = '📈 Em crescimento';
+                resultBadge.style.background = 'var(--accent-light)';
+                resultBadge.style.color = 'var(--accent)';
+            }
+
+            const messages = [
+                '🎯 Continue assim! Cada real conta!',
+                '🚀 O poder dos juros compostos está com você!',
+                '💪 Pequenas quantias, grandes resultados!',
+                '🌟 Você está construindo seu futuro!',
+                '📈 A consistência é a chave do sucesso!'
+            ];
+            goalMessage.textContent = messages[Math.floor(Math.random() * messages.length)];
+
+            renderChart(result.data, result.total);
+            addHistory(monthly, years, annualRate, result.total, compound, inflation);
+
+            showToast('📊', 'Simulação atualizada!');
+        }
+
+        // ===== GRÁFICO =====
+        function renderChart(data, total) {
+            if (data.length === 0) {
+                chartBars.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-muted);">Sem dados para exibir</div>`;
+                return;
+            }
+
+            const maxValue = total;
+
+            chartBars.innerHTML = data.map((item, index) => {
+                const pct = maxValue > 0 ? (item.total / maxValue) * 100 : 0;
+                const isLast = index === data.length - 1;
+
+                return `
+                    <div class="chart-bar-group">
+                        <div class="bar-wrapper">
+                            <div class="bar bar-green" style="height:${Math.max(pct, 2)}%;">
+                                <span class="bar-value ${isLast ? 'show' : ''}">${formatCurrency(item.total)}</span>
+                            </div>
+                        </div>
+                        <span class="bar-label">${isLast ? 'Hoje' : (item.month / 12).toFixed(0) + 'a'}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ===== HISTÓRICO =====
+        function addHistory(monthly, years, rate, total, compound, inflation) {
+            let history = JSON.parse(localStorage.getItem('cofre_history') || '[]');
+
+            const entry = {
+                monthly,
+                years,
+                rate,
+                total,
+                compound,
+                inflation,
+                date: new Date().toISOString()
+            };
+
+            history.unshift(entry);
+            if (history.length > 20) history.pop();
+            localStorage.setItem('cofre_history', JSON.stringify(history));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const history = JSON.parse(localStorage.getItem('cofre_history') || '[]');
+
+            if (history.length === 0) {
+                historyList.innerHTML = `
+                    <div class="history-empty">
+                        <span class="icon">📭</span>
+                        Nenhuma simulação ainda
+                    </div>
+                `;
+                return;
+            }
+
+            historyList.innerHTML = history.map((item, index) => `
+                <div class="history-item" style="animation-delay: ${index * 0.05}s">
+                    <div class="info">
+                        <div class="value">${formatCurrency(item.total)}</div>
+                        <div class="desc">
+                            R$ ${item.monthly} × ${item.years} anos • ${item.rate}% a.a.
+                            ${item.compound ? '🔄' : ''}
+                            ${item.inflation ? '📉' : ''}
+                        </div>
+                    </div>
+                    <div class="meta">
+                        <span class="date">${new Date(item.date).toLocaleDateString('pt-BR')}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function clearHistory() {
+            if (confirm('Tem certeza que deseja limpar todo o histórico?')) {
+                localStorage.removeItem('cofre_history');
+                renderHistory();
+                showToast('🗑️', 'Histórico limpo!');
+            }
+        }
+
+        // ===== EVENTOS =====
+        monthlySlider.addEventListener('input', function() {
+            monthlyInput.value = this.value;
+            monthlyDisplay.textContent = 'R$ ' + parseInt(this.value).toLocaleString('pt-BR');
+        });
+
+        monthlyInput.addEventListener('input', function() {
+            let val = parseFloat(this.value) || 0;
+            if (val < 1) val = 1;
+            if (val > 10000) val = 10000;
+            monthlySlider.value = val;
+            monthlyDisplay.textContent = 'R$ ' + parseInt(val).toLocaleString('pt-BR');
+        });
+
+        timeSlider.addEventListener('input', function() {
+            const years = parseInt(this.value);
+            timeDisplay.textContent = years + ' ' + (years === 1 ? 'ano' : 'anos');
+        });
+
+        interestSlider.addEventListener('input', function() {
+            interestDisplay.textContent = this.value + '%';
+        });
+
+        document.querySelectorAll('.checkbox-group input[type="checkbox"]').forEach(cb => {
+            cb.addEventListener('change', updateSimulation);
+        });
+
+        simulateBtn.addEventListener('click', updateSimulation);
+        simulateMainBtn.addEventListener('click', updateSimulation);
+        clearHistoryBtn.addEventListener('click', clearHistory);
+
+        // ===== KEYBOARD SHORTCUT =====
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                e.preventDefault();
+                updateSimulation();
+            }
+        });
+
+        // ===== INICIALIZAÇÃO =====
+        renderHistory();
+        updateSimulation();
+    </script>
+
+</body>
+</html>

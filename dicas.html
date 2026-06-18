@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CoFre - Dicas Financeiras</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #f0f7ff;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --bg-input: #f9fafb;
+            --bg-hover: #f0f7ff;
+            --text-primary: #1a1a2e;
+            --text-secondary: #6b7280;
+            --text-muted: #9ca3af;
+            --border-color: rgba(16, 185, 129, 0.08);
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            --shadow-hover: 0 12px 40px rgba(16, 185, 129, 0.08);
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --accent-light: #d1fae5;
+            --glass: rgba(255, 255, 255, 0.85);
+            --gradient: linear-gradient(135deg, #10b981, #059669);
+            --radius: 16px;
+            --transition: 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f0f1a;
+            --bg-secondary: #1a1a2e;
+            --bg-card: #1e1e3a;
+            --bg-input: #2a2a4a;
+            --bg-hover: #2a2a4a;
+            --text-primary: #f0f0f5;
+            --text-secondary: #a0a0b8;
+            --text-muted: #6b6b85;
+            --border-color: rgba(16, 185, 129, 0.15);
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            --shadow-hover: 0 12px 40px rgba(16, 185, 129, 0.15);
+            --accent-light: #064e3b;
+            --glass: rgba(26, 26, 46, 0.85);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: background var(--transition), color var(--transition);
+        }
+
+        .topbar {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.04);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            border-bottom: 1px solid var(--border-color);
+            transition: background var(--transition);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .logo .version {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-muted);
+            background: var(--bg-input);
+            padding: 2px 10px;
+            border-radius: 20px;
+            margin-left: 4px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .theme-toggle {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            padding: 8px 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all var(--transition);
+            font-family: inherit;
+        }
+
+        .theme-toggle:hover {
+            background: var(--bg-hover);
+            border-color: var(--accent);
+            color: var(--text-primary);
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-btn {
+            background: var(--accent);
+            color: white;
+            padding: 10px 22px;
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all var(--transition);
+            font-family: inherit;
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.25);
+        }
+
+        .dropdown-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+        }
+
+        .dropdown-btn .arrow {
+            font-size: 14px;
+            transition: transform var(--transition);
+        }
+
+        .dropdown-btn .arrow.rotated {
+            transform: rotate(180deg);
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 12px);
+            background: var(--bg-secondary);
+            min-width: 260px;
+            border-radius: var(--radius);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            z-index: 100;
+            animation: slideDown 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+
+        .dropdown-content.show {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-12px) scale(0.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .dropdown-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px 10px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-input);
+        }
+
+        .dropdown-header span {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .dropdown-close {
+            background: none;
+            border: none;
+            font-size: 18px;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: all var(--transition);
+        }
+
+        .dropdown-close:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .dropdown-content a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 18px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all var(--transition);
+            border-left: 3px solid transparent;
+        }
+
+        .dropdown-content a:hover {
+            background: var(--bg-hover);
+            border-left-color: var(--accent);
+        }
+
+        .dropdown-content a.active {
+            background: var(--accent-light);
+            border-left-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .dropdown-content a .emoji {
+            font-size: 18px;
+        }
+
+        .badge-link {
+            margin-left: auto;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            padding: 2px 10px;
+            border-radius: 20px;
+            background: var(--bg-input);
+            color: var(--text-secondary);
+            letter-spacing: 0.3px;
+        }
+
+        .badge-link.primary {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 28px 24px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 28px 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: all var(--transition);
+            margin-bottom: 24px;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card p {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .hero-section {
+            background: var(--gradient);
+            border-radius: 20px;
+            padding: 40px 36px;
+            color: white;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .hero-section .icon-big {
+            font-size: 56px;
+            margin-bottom: 12px;
+        }
+
+        .hero-section h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .hero-section p {
+            font-size: 16px;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .dicas-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .dica-card {
+            background: var(--bg-input);
+            border-radius: 14px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            transition: all var(--transition);
+        }
+
+        .dica-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .dica-card .header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .dica-card .header .emoji {
+            font-size: 28px;
+        }
+
+        .dica-card .header h3 {
+            font-size: 16px;
+            color: var(--text-primary);
+        }
+
+        .dica-card p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .badge-dica {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-top: 8px;
+        }
+
+        .badge-dica.urgente {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-dica.importante {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-dica.recomendado {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        [data-theme="dark"] .badge-dica.urgente {
+            background: #7f1d1d;
+            color: #fca5a5;
+        }
+
+        [data-theme="dark"] .badge-dica.importante {
+            background: #78350f;
+            color: #fcd34d;
+        }
+
+        [data-theme="dark"] .badge-dica.recomendado {
+            background: #064e3b;
+            color: #6ee7b7;
+        }
+
+        .checklist {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            background: var(--bg-input);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .checklist-item .icon {
+            font-size: 18px;
+        }
+
+        .checklist-item.done {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .checklist-item.done .icon {
+            color: var(--accent);
+        }
+
+        @media (max-width: 1024px) {
+            .dicas-grid {
+                grid-template-columns: 1fr;
+            }
+            .checklist {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .topbar {
+                padding: 12px 16px;
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .logo {
+                justify-content: center;
+            }
+
+            .topbar-right {
+                justify-content: center;
+            }
+
+            .dropdown-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .dropdown-content {
+                right: auto;
+                left: 0;
+                width: 100%;
+                min-width: auto;
+            }
+
+            .container {
+                padding: 16px;
+            }
+
+            .card {
+                padding: 18px 14px;
+            }
+
+            .hero-section {
+                padding: 28px 20px;
+            }
+
+            .hero-section h1 {
+                font-size: 26px;
+            }
+
+            .checklist {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <a href="index.html" class="logo">
+            Co<span>Fre</span>
+            <span class="version">v1.0</span>
+        </a>
+
+        <div class="topbar-right">
+            <button class="theme-toggle" id="themeToggle" aria-label="Alternar tema">
+                <span id="themeIcon">🌙</span>
+                <span id="themeLabel">Escuro</span>
+            </button>
+
+            <div class="dropdown">
+                <button class="dropdown-btn" id="dropdownBtn">
+                    📚 Navegar
+                    <span class="arrow" id="arrowIcon">▾</span>
+                </button>
+                <div class="dropdown-content" id="dropdownContent">
+                    <div class="dropdown-header">
+                        <span>📖 Navegue pelas páginas</span>
+                        <button class="dropdown-close" id="dropdownClose" title="Fechar menu">✕</button>
+                    </div>
+                    <a href="index.html">
+                        <span class="emoji">💰</span> Simulador
+                        <span class="badge-link">Principal</span>
+                    </a>
+                    <a href="sobre.html">
+                        <span class="emoji">ℹ️</span> Sobre
+                        <span class="badge-link">Info</span>
+                    </a>
+                    <a href="dicas.html" class="active">
+                        <span class="emoji">💡</span> Dicas
+                        <span class="badge-link primary">Finanças</span>
+                    </a>
+                    <a href="historico.html">
+                        <span class="emoji">📜</span> Histórico
+                        <span class="badge-link">Simulações</span>
+                    </a>
+                    <a href="contato.html">
+                        <span class="emoji">📧</span> Contato
+                        <span class="badge-link">Suporte</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <div class="hero-section">
+            <div class="icon-big">💡</div>
+            <h1>Dicas Financeiras</h1>
+            <p>
+                Aprenda a economizar, investir e construir um futuro financeiro sólido
+                com estas dicas práticas.
+            </p>
+        </div>
+
+        <div class="card">
+            <h2>📚 Guia Completo de Educação Financeira</h2>
+            <div class="dicas-grid">
+                <div class="dica-card">
+                    <div class="header">
+                        <span class="emoji">💰</span>
+                        <h3>Pague-se primeiro</h3>
+                    </div>
+                    <p>Separe uma porcentagem da sua renda para <strong>investimento</strong> assim que receber. Isso garante que você sempre economize.</p>
+                    <span class="badge-dica importante">IMPORTANTE</span>
+                </div>
+
+                <div class="dica-card">
+                    <div class="header">
+                        <span class="emoji">📊</span>
+                        <h3>Controle seus gastos</h3>
+                    </div>
+                    <p>Anote tudo que gasta por 30 dias. Você vai se <strong>surpreender</strong> com os pequenos gastos que somam muito.</p>
+                    <span class="badge-dica recomendado">RECOMENDADO</span>
+                </div>
+
+                <div class="dica-card">
+                    <div class="header">
+                        <span class="emoji">🛡️</span>
+                        <h3>Reserva de emergência</h3>
+                    </div>
+                    <p>Tenha de <strong>3 a 6 meses</strong> de custos de vida guardados em um local de fácil acesso. Isso te protege de imprevistos.</p>
+                    <span class="badge-dica urgente">URGENTE</span>
+                </div>
+
+                <div class="dica-card">
+                    <div class="header">
+                        <span class="emoji">📈</span>
+                        <h3>Invista em renda fixa</h3>
+                    </div>
+                    <p>CDBs, Tesouro Direto e LCI/LCA são opções <strong>seguras</strong> para começar a investir sem correr riscos.</p>
+                    <span class="badge-dica importante">IMPORTANTE</span>
+                </div>
+
+                <div class="dica-card">
+                    <div class="header">
+                        <span class="emoji">🔄</span>
+                        <h3>Diversifique seus investimentos</h3>
+                    </div>
+                    <p>Não coloque todos os ovos na mesma cesta. <strong>Distribua</strong> seu dinheiro entre diferentes tipos de investimentos.</p>
+                    <span class="badge-dica importante">IMPORTANTE</span>
+                </div>
+
+                <div class="dica-card">
+                    <div class="header">
+                        <span class="emoji">🎯</span>
+                        <h3>Defina metas claras</h3>
+                    </div>
+                    <p>Estabeleça objetivos <strong>específicos</strong>: viajar, comprar um carro, se aposentar. Metas claras motivam!</p>
+                    <span class="badge-dica recomendado">RECOMENDADO</span>
+                </div>
+
+                <div class="dica-card">
+                    <div class="header">
+                        <span class="emoji">📚</span>
+                        <h3>Eduque-se financeiramente</h3>
+                    </div>
+                    <p>Leia livros, assista cursos e siga especialistas. <strong>Conhecimento</strong> é o melhor investimento que você pode fazer.</p>
+                    <span class="badge-dica recomendado">RECOMENDADO</span>
+                </div>
+
+                <div class="dica-card">
+                    <div class="header">
+                        <span class="emoji">⏰</span>
+                        <h3>O tempo é seu aliado</h3>
+                    </div>
+                    <p>Comece a investir o quanto antes. <strong>Juros compostos</strong> funcionam melhor com mais tempo. Não espere!</p>
+                    <span class="badge-dica urgente">URGENTE</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>✅ Checklist Financeiro</h2>
+            <div class="checklist">
+                <div class="checklist-item">
+                    <span class="icon">⬜</span>
+                    Tenho reserva de emergência
+                </div>
+                <div class="checklist-item">
+                    <span class="icon">⬜</span>
+                    Invisto regularmente
+                </div>
+                <div class="checklist-item">
+                    <span class="icon">⬜</span>
+                    Controlo meus gastos
+                </div>
+                <div class="checklist-item">
+                    <span class="icon">⬜</span>
+                    Tenho metas financeiras
+                </div>
+                <div class="checklist-item">
+                    <span class="icon">⬜</span>
+                    Estudo sobre investimentos
+                </div>
+                <div class="checklist-item">
+                    <span class="icon">⬜</span>
+                    Diversifico meus investimentos
+                </div>
+                <div class="checklist-item">
+                    <span class="icon">⬜</span>
+                    Tenho um orçamento mensal
+                </div>
+                <div class="checklist-item">
+                    <span class="icon">⬜</span>
+                    Pago-me primeiro
+                </div>
+            </div>
+            <p style="margin-top:14px; font-size:13px; color:var(--text-muted);">
+                💡 <strong>Dica:</strong> Use o CoFre para simular como suas economias podem crescer!
+            </p>
+        </div>
+
+        <div class="card">
+            <h2>📊 Como o CoFre pode ajudar</h2>
+            <p>
+                O <strong>CoFre</strong> é uma ferramenta poderosa para visualizar o futuro financeiro.
+                Com ele você pode:
+            </p>
+            <ul style="color:var(--text-secondary); line-height:2; font-size:14px; padding-left:20px;">
+                <li>✔️ Simular diferentes <strong>cenários</strong> de economia</li>
+                <li>✔️ Ver o <strong>poder dos juros compostos</strong> em ação</li>
+                <li>✔️ Comparar <strong>taxas de juros</strong> e prazos</li>
+                <li>✔️ Entender o <strong>impacto da inflação</strong> no seu dinheiro</li>
+                <li>✔️ Criar <strong>metas realistas</strong> de patrimônio</li>
+            </ul>
+            <div style="margin-top:16px; padding:16px; background:var(--accent-light); border-radius:12px; border:1px solid var(--border-color);">
+                <span style="font-size:14px; color:var(--accent); font-weight:600;">
+                    🚀 Comece agora a simular seu futuro financeiro no CoFre!
+                </span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ===== TEMA =====
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const themeLabel = document.getElementById('themeLabel');
+
+        function getTheme() {
+            return document.documentElement.getAttribute('data-theme') || 'light';
+        }
+
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
+            themeLabel.textContent = theme === 'dark' ? 'Claro' : 'Escuro';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const current = getTheme();
+            setTheme(current === 'dark' ? 'light' : 'dark');
+        });
+
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) setTheme(savedTheme);
+        else if (window.matchMedia('(prefers-color-scheme: dark)').matches) setTheme('dark');
+
+        // ===== DROPDOWN =====
+        const dropdownBtn = document.getElementById('dropdownBtn');
+        const dropdownContent = document.getElementById('dropdownContent');
+        const dropdownClose = document.getElementById('dropdownClose');
+        const arrowIcon = document.getElementById('arrowIcon');
+
+        dropdownBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            dropdownContent.classList.toggle('show');
+            arrowIcon.classList.toggle('rotated');
+        });
+
+        dropdownClose.addEventListener('click', function(e) {
+            e.stopPropagation();
+            dropdownContent.classList.remove('show');
+            arrowIcon.classList.remove('rotated');
+        });
+
+        document.addEventListener('click', function(event) {
+            const dropdown = document.querySelector('.dropdown');
+            if (!dropdown.contains(event.target)) {
+                dropdownContent.classList.remove('show');
+                arrowIcon.classList.remove('rotated');
+            }
+        });
+    </script>
+
+</body>
+</html>
